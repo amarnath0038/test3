@@ -285,14 +285,40 @@ def main():
 
                     append_log_row([ts, res_kohm, state, hr, baseline, hr_delta, int(spike), pred, int(panic), raw, paired_hr_raw])
 
+                    # if panic:
+                    #     try:
+                    #         ser.write(FLAG_PANIC)
+                    #         print(">>> PANIC SENT b'1\\n' to device. Exiting.")
+                    #     except Exception as e:
+                    #         print("Failed to write panic flag:", e)
+                    #     ser.close()
+                    #     break
+                    # 
+                    
                     if panic:
+                        print(">>> PANIC DETECTED — sending 4 panic flags")
+
+                        for i in range(4):
+                            try:
+                                ser.write(FLAG_PANIC)
+                                print(f"[SEND] PANIC FLAG {i+1}/4")
+                            except Exception as e:
+                                print("Failed to write panic flag:", e)
+                            time.sleep(2)
+
+                        print(">>> Waiting 120 seconds before exit...")
+                        time.sleep(120)     # <-- this is your 1 minute wait
+
                         try:
-                            ser.write(FLAG_PANIC)
-                            print(">>> PANIC SENT b'1\\n' to device. Exiting.")
-                        except Exception as e:
-                            print("Failed to write panic flag:", e)
-                        ser.close()
+                            ser.close()
+                        except:
+                            pass
+
+                        print(">>> Exiting now.")
                         break
+
+
+
                     else:
                         try:
                             ser.write(FLAG_NONPANIC)

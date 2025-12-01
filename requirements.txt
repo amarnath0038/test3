@@ -1,4 +1,0 @@
-pyserial
-numpy
-scikit-learn
-joblib
